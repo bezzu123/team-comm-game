@@ -112,6 +112,15 @@ const SCENARIOS = [
       { text: "แซวให้ทุกคนหัวเราะ", role: "energizer" },
     ],
   },
+  {
+    q: "ส่งงานไปแล้ว 2 วัน ไม่มีใครตอบกลับ คุณทำอะไร?",
+    answers: [
+      { text: "วางแผน Follow-up ใหม่ให้ชัดเจนกว่าเดิม", role: "strategist" },
+      { text: "Follow-up ตรง ๆ เพราะเงียบไม่ได้แปลว่าจบงาน", role: "connector" },
+      { text: "เขียนข้อความใหม่ให้เข้าใจง่ายและตอบง่ายขึ้น", role: "storyteller" },
+      { text: "เช็คให้ครบว่าทุกอย่างที่ส่งไปถูกต้องและสมบูรณ์", role: "guardian" },
+    ],
+  },
 ];
 
 const TEAM_COMBOS = [
@@ -159,6 +168,7 @@ export default function TeamGame() {
   const [playerName, setPlayerName] = useState("");
   const [nameInput, setNameInput] = useState("");
   const [showCard, setShowCard] = useState(false);
+  const [joinError, setJoinError] = useState("");
 
   const loadBoard = () => setTeamBoard(storage.get());
 
@@ -183,14 +193,19 @@ export default function TeamGame() {
 
   const joinBoard = () => {
     if (!myRole || !playerName) return;
-    const current = storage.get();
-    const already = current.find((p) => p.name === playerName);
-    const updated = already
-      ? current.map((p) => (p.name === playerName ? { ...p, role: myRole } : p))
-      : [...current, { name: playerName, role: myRole }];
-    storage.set(updated);
-    setTeamBoard(updated);
-    setScreen("board");
+    setJoinError("");
+    try {
+      const current = storage.get();
+      const already = current.find((p) => p.name === playerName);
+      const updated = already
+        ? current.map((p) => (p.name === playerName ? { ...p, role: myRole } : p))
+        : [...current, { name: playerName, role: myRole }];
+      storage.set(updated);
+      setTeamBoard(updated);
+      setScreen("board");
+    } catch {
+      setJoinError("ปักหมุดไม่สำเร็จ ลองอีกครั้งนะ 🙏");
+    }
   };
 
   const reset = () => {
@@ -277,7 +292,7 @@ export default function TeamGame() {
               onClick={() => { loadBoard(); setScreen("board"); }}
               style={{ marginTop: 12, width: "100%", padding: "13px", borderRadius: 14, border: "2px solid #4F46E5", background: "white", color: "#4F46E5", fontSize: 15, fontWeight: 600 }}
             >
-              👥 ดู Team DNA Board ({teamBoard.length} คน)
+              👥 ดู Team DNA Board ({teamBoard.length} คน) · 🔴 Live
             </button>
           )}
         </div>
@@ -354,12 +369,28 @@ export default function TeamGame() {
                 </div>
               </div>
 
+              <div style={{ background: "#1E1B4B", borderRadius: 16, padding: "18px 20px", marginBottom: 20, textAlign: "left" }}>
+                <div style={{ fontSize: 12, color: "#A5B4FC", fontWeight: 700, marginBottom: 6 }}>
+                  💬 หลักของทีมเรา
+                </div>
+                <p style={{ color: "white", fontSize: 14, lineHeight: 1.7, margin: 0 }}>
+                  สื่อสารให้ชัด ส่งงานแล้วต้อง Engage และมี Feedback กลับมา
+                  ถ้าไม่รู้ว่าทำไมไม่มีคนตอบ — แปลว่าเรายังทำงานไม่จบ
+                  บางครั้งคนไม่อยากถามกลับเอง <strong>การ Follow-up คือกุญแจที่ปลดล็อกให้งานเดินต่อ</strong>
+                </p>
+              </div>
+
               <button
                 onClick={joinBoard}
                 style={{ width: "100%", padding: "16px", borderRadius: 14, border: "none", background: "linear-gradient(135deg, #4F46E5, #7C3AED)", color: "white", fontSize: 16, fontWeight: 700, marginBottom: 10 }}
               >
                 📌 ปักหมุด DNA ลง Team Board
               </button>
+              {joinError && (
+                <div style={{ background: "#FEF2F2", color: "#DC2626", padding: "10px 14px", borderRadius: 10, fontSize: 13, marginBottom: 10 }}>
+                  {joinError}
+                </div>
+              )}
               <button
                 onClick={reset}
                 style={{ width: "100%", padding: "13px", borderRadius: 14, border: "2px solid #E5E7EB", background: "white", color: "#6B7280", fontSize: 14, fontWeight: 600 }}
@@ -375,10 +406,10 @@ export default function TeamGame() {
       {screen === "board" && (
         <div className="fade-in" style={{ maxWidth: 520, margin: "0 auto", padding: "32px 20px" }}>
           <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1E1B4B", margin: "0 0 4px" }}>
-            🧬 Team DNA Board
+            🧬 Team DNA Board <span style={{ fontSize: 13, color: "#DC2626", fontWeight: 700 }}>● Live</span>
           </h2>
           <p style={{ color: "#6B7280", fontSize: 14, marginBottom: 24 }}>
-            DNA ของทีม Business Communication ✨
+            DNA ของทีม Business Communication ✨ อัปเดตอัตโนมัติทุก 4 วินาที
           </p>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 24 }}>
@@ -429,6 +460,16 @@ export default function TeamGame() {
               })}
             </div>
           )}
+
+          <div style={{ background: "#1E1B4B", borderRadius: 16, padding: "18px 20px", marginBottom: 20 }}>
+            <div style={{ fontSize: 12, color: "#A5B4FC", fontWeight: 700, marginBottom: 6 }}>
+              📌 จำไว้เสมอ
+            </div>
+            <p style={{ color: "white", fontSize: 14, lineHeight: 1.7, margin: 0 }}>
+              ความเงียบไม่ใช่คำตอบ ถ้างานที่ส่งไปไม่มี Feedback กลับมา
+              <strong> ให้ Follow-up</strong> — นั่นคือสิ่งที่ทำให้งานเดินต่อและทีมสื่อสารกันได้ชัดเจน
+            </p>
+          </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <button
